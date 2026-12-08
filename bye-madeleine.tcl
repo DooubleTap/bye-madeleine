@@ -1,5 +1,8 @@
 # bye-madeleine.tcl - kick and ban "Madeleine" spambots when they join
 #
+# Author: Seb (IRC nick: Seb)
+# Repo:   https://github.com/DooubleTap/bye-madeleine
+#
 # Madeleine bots join a channel with a generated 12 character nick, a bare
 # IPv4 host and an ident that gives them away. This script spots them on
 # join and kickbans them before they can speak.

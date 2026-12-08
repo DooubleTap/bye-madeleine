@@ -101,6 +101,10 @@ You can read the rules in the `::byemad::check` procedure.
 | A real person was banned | Unban them with `/mode #chan -b *!*@ip`. That IP is then never auto-banned again. |
 | `invalid command name` errors | Eggdrop is older than 1.8. Update it. |
 
+## Credits
+
+Written by **Seb** (IRC nick: Seb). Repo: https://github.com/DooubleTap/bye-madeleine
+
 ## Privacy
 
 The script stores only IP addresses of banned bots and of IPs that an op unbanned (with the op's nick and a timestamp), in `bye-madeleine.dat`. Nothing is sent anywhere.

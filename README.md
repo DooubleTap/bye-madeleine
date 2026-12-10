@@ -19,6 +19,7 @@ Real users are not touched: anyone with a hostname (including Undernet users log
 - Removes the ban by itself after 48 hours (you can change this).
 - If an op removes one of its bans by hand, that IP is remembered and **never auto-banned again**.
 - Can optionally report each ban to a staff channel.
+- **Appeal by DM:** after a ban it sends the banned nick a private message. If that nick replies, the ban is lifted, the IP is exempted for good, the nick is invited back, and the staff channel gets a single-line report.
 
 ## What you need
 
@@ -47,6 +48,8 @@ variable notify ""              ;# staff channel to report to, "" = silent
 variable banhours 48            ;# how long a ban lasts
 ```
 
+The appeal options are described in [Appeal by DM](#appeal-by-dm).
+
 **3. Tell Eggdrop to load it**
 
 Open `eggdrop.conf`, go to the bottom (where the other `source scripts/...` lines are) and add:
@@ -71,6 +74,62 @@ bye-madeleine.tcl loaded (channels: "#help")
 ```
 
 Make sure the bot has ops in your channel. Done.
+
+## Appeal by DM
+
+Right after a ban, the bot sends the banned nick a private message. If someone replies to it (any text, **from the same IP that was banned**), the bot:
+
+1. removes the ban,
+2. remembers the IP so it is **never auto-banned again**,
+3. invites the nick back into the channel,
+4. sends them a short thank-you DM,
+5. writes **one single line** to the staff channel (`notify`), so the channel is not spammed:
+
+```
+blondemuskox!~blondemus@203.0.113.7 answered the ban DM in #help: 203.0.113.7 exempted from auto-ban, ban *!*@203.0.113.7 removed, blondemuskox invited back.
+```
+
+Pending appeals disappear when the ban expires, and are forgotten if the bot restarts.
+
+### Options
+
+All are at the top of `bye-madeleine.tcl`:
+
+| Option | Default | What it does |
+|---|---|---|
+| `dm` | `1` | `1` = DM the banned nick and accept a reply. `0` = no DM, no appeal. |
+| `dminvite` | `1` | `1` = invite the nick back after a reply. `0` = only remove the ban. |
+| `dmreport` | `1` | `1` = one-line report to `notify` when someone appeals. `0` = silent. |
+| `dmtext` | see below | The DM sent right after the ban. |
+| `dmthanks` | see below | The DM sent after they replied. `""` = send nothing. |
+
+Default `dmtext`:
+
+```tcl
+variable dmtext "You have been banned from %chan because your nickname and other information match a bot that has been spamming this channel for a long time. If you are not a bot, please reply to this message."
+```
+
+### Variables you can use in `dmtext` and `dmthanks`
+
+They are replaced by the real value when the message is sent.
+
+| Variable | Replaced by | Example |
+|---|---|---|
+| `%nick` | nick of the banned user | `blondemuskox` |
+| `%chan` | channel they were banned from | `#help` |
+| `%host` | their IP | `203.0.113.7` |
+| `%ident` | their ident | `~blondemus` |
+| `%mask` | the ban mask | `*!*@203.0.113.7` |
+| `%hours` | how long the ban lasts (`banhours`) | `48` |
+| `%bot` | the bot's own nick | `HelpBot` |
+
+Example of a custom message:
+
+```tcl
+variable dmtext "Hi %nick, you were banned from %chan for %hours hours (%mask) because you look like a spambot. Not a bot? Reply to this message and you will be let back in."
+```
+
+Keep the message to one IRC line (about 400 characters) and keep a sentence asking them to reply, otherwise nobody can appeal.
 
 ## Files it creates
 
@@ -107,4 +166,4 @@ Written by **Seb** (IRC nick: Seb). Repo: https://github.com/DooubleTap/bye-made
 
 ## Privacy
 
-The script stores only IP addresses of banned bots and of IPs that an op unbanned (with the op's nick and a timestamp), in `bye-madeleine.dat`. Nothing is sent anywhere.
+The script stores only IP addresses of banned bots and of IPs that an op unbanned (with the op's nick and a timestamp), in `bye-madeleine.dat`. Nothing is sent anywhere, except the appeal DM to the nick that was banned.
